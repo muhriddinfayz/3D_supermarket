@@ -3,6 +3,7 @@
 import * as THREE from "three/webgpu";
 import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
 import * as SkeletonUtils from "three/addons/utils/SkeletonUtils.js";
+import { MeshoptDecoder } from "three/addons/libs/meshopt_decoder.module.js";
 
 const BASE = `${import.meta.env.BASE_URL}models/`;
 // Xbot animatsiyasini boshqa skeletga (Michelle, erkak avatar) ko‘chirish (retarget).
@@ -188,7 +189,8 @@ const OUTFITS = [
 ];
 
 export async function loadPeopleModels({ shadows = false } = {}) {
-  const loader = new GLTFLoader();
+  // Modellar meshopt bilan siqilgan, teksturalar WebP (yuklanish ~4 baravar yengil)
+  const loader = new GLTFLoader().setMeshoptDecoder(MeshoptDecoder);
   const [michelle, xbot, soldier, man] = await Promise.all(["Michelle", "Xbot", "Soldier", "Man"].map((name) => loader.loadAsync(`${BASE}${name}.glb`)));
   const clips = {
     idle: retarget(xbot.animations.find((a) => a.name === "idle"), xbot.scene, michelle.scene),

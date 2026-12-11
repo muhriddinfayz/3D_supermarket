@@ -1539,6 +1539,7 @@ export async function createWorld(canvas, { quality = "med", onDoor, time = 0 } 
       Object.assign(player, { x, z, yaw, pitch });
     },
     playing: () => mode === "walk",
+    pose: () => ({ x: +player.x.toFixed(2), z: +player.z.toFixed(2), yaw: +player.yaw.toFixed(2) }),
     hasTrolley: () => trolleyState === "carried",
     toggleTrolley() {
       if (mode !== "walk") return null;

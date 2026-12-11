@@ -239,8 +239,11 @@ html.no-world .shade { opacity: 1; }
   .author-head + .author-role + .author-links { margin-top: 12px; }
   .author-links { grid-template-columns: repeat(auto-fit, minmax(0, 1fr)); gap: 6px; }
   .author-links a { flex-direction: column; gap: 5px; padding: 8px 4px; text-align: center; }
-  .author-links span small { display: none; }
-  .author-links b { font-size: 11px; max-width: 100%; white-space: normal; overflow-wrap: anywhere; }
+  .author-links span small { display: none; font-size: 11.5px; font-weight: 700; color: #fffaf0; }
+  .author-links b { font-size: 11px; max-width: 100%; }
+  /* Telefonda uzun username o‘rniga tarmoq nomi, telefon uchun esa raqam */
+  .author-links .tg span small, .author-links .ig span small { display: block; }
+  .author-links .tg b, .author-links .ig b { display: none; }
   .intro-copy { max-width: 320px; margin-block: 18px; }
   .map { padding: 6px; }
   .map-heading { display: none; }
