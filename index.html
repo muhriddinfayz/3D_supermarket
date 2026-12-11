@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="uz">
+  <head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+    <meta name="theme-color" content="#14382b">
+    <meta name="description" content="Havas supermarketida 3D sayr qiling, aravacha bilan mahsulot tanlang va virtual kassadan o‘ting.">
+    <meta property="og:title" content="HAVAS 3D — virtual supermarket">
+    <meta property="og:description" content="Ko‘chadan kiring, peshtaxtalar orasida sayr qiling va virtual xaridni sinab ko‘ring.">
+    <meta property="og:image" content="https://muhriddinfayz.github.io/3D_supermarket/store-preview.jpg">
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%23173d2d'/%3E%3Cpath d='M9 8h4v6h6V8h4v16h-4v-6h-6v6H9z' fill='%23f6d45a'/%3E%3C/svg%3E">
+    <title>HAVAS 3D — Virtual supermarket</title>
+  </head>
+  <body>
+    <header class="topbar">
+      <a class="skip-link" id="skip" href="#start" data-i18n="skip"></a>
+      <div class="brand" aria-label="Havas 3D"><b>HAVAS</b><span>3D</span></div>
+      <div class="top-actions">
+        <div class="langs" id="langs" role="group" aria-label="Til / Язык / Language"></div>
+        <button id="help" class="hud-button" type="button"><span data-icon="help"></span><span class="action-label" data-i18n="help"></span></button>
+        <button id="time" class="hud-button time-button" type="button"><span id="time-icon"></span></button>
+        <button id="settings" class="hud-button" type="button"><span data-icon="gear"></span><span class="action-label" data-i18n="settings"></span></button>
+        <button id="catalog" class="hud-button" type="button"><span data-icon="search"></span><span class="action-label" data-i18n="catalog"></span></button>
+        <button id="cart" class="hud-button cart-button" type="button"><span data-icon="basket"></span><span class="action-label" data-i18n="cart"></span><b id="cart-count">0</b></button>
+      </div>
+    </header>
+    <main>
+      <canvas id="world"></canvas>
+      <div class="shade" aria-hidden="true"></div>
+      <section class="stage" aria-labelledby="hero-title">
+        <div class="welcome" id="welcome">
+          <div class="intro">
+            <p class="eyebrow"><i></i> <span data-i18n="eyebrow"></span></p>
+            <h1 id="hero-title"><span data-i18n-html="heroTitle"></span><em>.</em></h1>
+            <p class="intro-copy" data-i18n="heroCopy"></p>
+            <button id="start" type="button" class="primary start-button" disabled><span id="start-label" data-i18n="loading"></span><span data-icon="arrow"></span></button>
+            <p class="intro-note"><span data-icon="cube"></span> <span id="note-products"></span><span class="divider"></span><span data-i18n="noteLangs"></span><span class="divider"></span><span data-i18n="noteDemo"></span></p>
+            <p class="intro-meta"><span id="backend"></span> · <span data-i18n="madeBy"></span></p>
+          </div>
+        </div>
+      </section>
+      <div class="game-hud" id="hud" hidden>
+        <div class="view-tag"><span data-icon="pin"></span><span id="location"></span></div>
+        <div class="aim" id="aim" aria-hidden="true"></div>
+        <button id="inspect" type="button" class="inspect hud-button" hidden><span id="target-name"></span><kbd id="target-key">E</kbd></button>
+        <div class="map" aria-hidden="true">
+          <div class="map-heading"><span data-icon="map"></span> <span data-i18n="mapTitle"></span></div>
+          <canvas id="map" width="170" height="190"></canvas>
+        </div>
+        <button id="trolley" type="button" class="hud-button trolley-button"><span data-icon="trolley"></span><span class="action-label" data-i18n="trolley"></span><kbd>T</kbd></button>
+        <div class="controls" id="controls">
+          <span><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> <span data-i18n="walk"></span></span>
+          <span><kbd>Shift</kbd> <span data-i18n="run"></span></span>
+          <span><span data-icon="mouse"></span> <span data-i18n="look"></span></span>
+        </div>
+        <div class="stick" id="stick" aria-hidden="true"><i id="knob"></i></div>
+        <aside class="scan-card" id="scan-card" hidden aria-live="polite">
+          <div class="scan-head"><span class="scan-dot"></span><strong data-i18n="scanning"></strong></div>
+          <ul id="scan-list"></ul>
+          <div class="total"><span data-i18n="total"></span><strong id="scan-total"></strong></div>
+        </aside>
+      </div>
+      <div class="toast" id="toast" role="status"></div>
+    </main>
+    <dialog id="panel" aria-labelledby="panel-title">
+      <div class="panel-head"><h2 id="panel-title"></h2><button id="close" class="icon-button" type="button" aria-label="×" data-icon="close"></button></div>
+      <div id="panel-body"></div>
+    </dialog>
+    <script type="module" src="/src/main.js"></script>
+  </body>
+</html>
