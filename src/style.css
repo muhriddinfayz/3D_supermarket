@@ -50,7 +50,7 @@ main { position: relative; isolation: isolate; height: 100dvh; }
 .lang.active { background: var(--soft); color: var(--ink); }
 
 /* Kirish ekrani */
-.welcome { min-height: 100dvh; margin-inline: var(--edge); display: grid; align-items: center; padding-block: 110px 60px; }
+.welcome { min-height: 100dvh; margin-inline: var(--edge); display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 32px; align-items: center; padding-block: 110px 60px; }
 .intro { width: min(100%, 520px); animation: enter .7s cubic-bezier(.2,.7,.25,1) both; }
 @keyframes enter { from { opacity: 0; transform: translateY(14px); } }
 .eyebrow { display: flex; align-items: center; gap: 9px; margin: 0 0 22px; color: var(--gold); font: 700 11px/1.4 ui-monospace, monospace; letter-spacing: .18em; }
@@ -68,6 +68,26 @@ h1 em { color: var(--gold); font-style: normal; }
 .intro-note svg { width: 15px; height: 15px; color: var(--gold); }
 .intro-meta { margin: 12px 0 0; font-size: 11px; color: #f3eedb99; }
 .divider { width: 1px; height: 12px; background: #eae7ce51; margin-inline: 2px; }
+
+/* Dasturchi kartasi (o‘ng tomonda) */
+.author-card { justify-self: end; width: min(360px, 100%); padding: 22px; border-radius: 20px; background: linear-gradient(150deg, #133527f2, #0b2119eb); border: 1px solid #f6d45a3d; box-shadow: 0 24px 60px #04100b80, inset 0 1px 0 #ffffff14; backdrop-filter: blur(10px); color: #fff8e5; pointer-events: auto; animation: enter .8s .15s cubic-bezier(.2,.7,.25,1) both; }
+.author-head { display: flex; align-items: center; gap: 15px; }
+.author-logo { width: 72px; height: 72px; flex: none; filter: drop-shadow(0 6px 14px #0008); }
+.author-head small { display: block; font: 700 10.5px/1.3 ui-monospace, monospace; letter-spacing: .16em; text-transform: uppercase; color: var(--gold); }
+.author-head h2 { margin: 6px 0 0; font-size: 24px; line-height: 1.1; letter-spacing: -.02em; color: #fffaf0; }
+.author-role { margin: 16px 0 18px; font-size: 13.5px; line-height: 1.55; color: #f3eedbcc; }
+.author-links { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+.author-links a { display: flex; align-items: center; gap: 12px; padding: 10px 12px; border-radius: 12px; background: #ffffff0d; border: 1px solid #ffffff17; color: #fffaf0; text-decoration: none; transition: background .18s, border-color .18s, transform .18s; }
+.author-links a:hover, .author-links a:focus-visible { background: #f6d45a1f; border-color: #f6d45a80; transform: translateX(-2px); }
+.author-links .ico { width: 34px; height: 34px; flex: none; display: grid; place-items: center; border-radius: 10px; color: #fff; }
+.author-links .ico svg { width: 18px; height: 18px; }
+.author-links .tg .ico { background: linear-gradient(135deg, #37aee2, #1e96c8); }
+.author-links .ig .ico { background: radial-gradient(circle at 30% 107%, #fdf497 0%, #fd5949 45%, #d6249f 60%, #285aeb 90%); }
+.author-links .ph .ico { background: linear-gradient(135deg, #22b45a, #12873a); }
+.author-links span { display: grid; line-height: 1.25; min-width: 0; }
+.author-links small { font-size: 11px; color: #f3eedb99; }
+.author-links b { font-size: 14.5px; font-weight: 700; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.author-links:empty { display: none; }
 
 /* O‘yin HUD */
 .view-tag, .controls { position: absolute; left: var(--edge); color: #f9f4db; display: flex; align-items: center; gap: 8px; font-size: 13px; background: var(--glass); border: 1px solid var(--line); border-radius: 9px; padding: 9px 13px; backdrop-filter: blur(6px); }
@@ -211,7 +231,16 @@ html.no-world .shade { opacity: 1; }
   .brand b { font-size: 22px; }
   .brand span { font-size: 10px; padding: 3px 4px; }
   .toast { top: calc(max(16px, env(safe-area-inset-top)) + 104px); }
-  .welcome { padding-block: 120px 80px; align-items: end; }
+  .welcome { padding-block: 120px 40px; align-items: end; grid-template-columns: 1fr; gap: 18px; }
+  .author-card { justify-self: stretch; width: auto; padding: 14px; border-radius: 16px; }
+  .author-logo { width: 52px; height: 52px; }
+  .author-head h2 { font-size: 19px; }
+  .author-role { display: none; }
+  .author-head + .author-role + .author-links { margin-top: 12px; }
+  .author-links { grid-template-columns: repeat(auto-fit, minmax(0, 1fr)); gap: 6px; }
+  .author-links a { flex-direction: column; gap: 5px; padding: 8px 4px; text-align: center; }
+  .author-links span small { display: none; }
+  .author-links b { font-size: 11px; max-width: 100%; white-space: normal; overflow-wrap: anywhere; }
   .intro-copy { max-width: 320px; margin-block: 18px; }
   .map { padding: 6px; }
   .map-heading { display: none; }

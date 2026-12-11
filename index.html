@@ -4,6 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
     <meta name="theme-color" content="#14382b">
+    <meta name="author" content="Muhriddin Fayziyev">
     <meta name="description" content="Havas supermarketida 3D sayr qiling, aravacha bilan mahsulot tanlang va virtual kassadan o‘ting.">
     <meta property="og:title" content="HAVAS 3D — virtual supermarket">
     <meta property="og:description" content="Ko‘chadan kiring, peshtaxtalar orasida sayr qiling va virtual xaridni sinab ko‘ring.">
@@ -37,6 +38,26 @@
             <p class="intro-note"><span data-icon="cube"></span> <span id="note-products"></span><span class="divider"></span><span data-i18n="noteLangs"></span><span class="divider"></span><span data-i18n="noteDemo"></span></p>
             <p class="intro-meta"><span id="backend"></span> · <span data-i18n="madeBy"></span></p>
           </div>
+          <aside class="author-card" aria-labelledby="author-name">
+            <div class="author-head">
+              <svg class="author-logo" viewBox="0 0 48 48" aria-hidden="true">
+                <defs>
+                  <linearGradient id="mf-bg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#1c7a48"/><stop offset="1" stop-color="#0b2a1d"/></linearGradient>
+                  <linearGradient id="mf-gold" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffe27a"/><stop offset="1" stop-color="#f3b81f"/></linearGradient>
+                </defs>
+                <rect x="1.5" y="1.5" width="45" height="45" rx="13" fill="url(#mf-bg)" stroke="#f6d45a" stroke-opacity=".55"/>
+                <path d="M10.5 34V14.5l8 10.5 8-10.5V34" fill="none" stroke="url(#mf-gold)" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round"/>
+                <path d="M32.5 34V14.5h7.5M32.5 24h6" fill="none" stroke="#fffaf0" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round"/>
+                <circle cx="40" cy="33.5" r="2.2" fill="#f6d45a"/>
+              </svg>
+              <div>
+                <small data-i18n="author"></small>
+                <h2 id="author-name"></h2>
+              </div>
+            </div>
+            <p class="author-role" data-i18n="authorRole"></p>
+            <ul class="author-links" id="author-links"></ul>
+          </aside>
         </div>
       </section>
       <div class="game-hud" id="hud" hidden>

@@ -48,6 +48,9 @@ const dict = {
     helpKeys: "B savatni, F katalogni ochadi. N kun vaqtini almashtiradi. Escape oynani yopadi.",
     helpPay: "Kassaga yaqinlashib E bosing: mahsulotlar lentada skanerlanadi, so‘ng to‘lov turini tanlaysiz.",
     madeBy: "Mustaqil konsept. Havas rasmiy sayti emas.",
+    author: "Dasturchi va muallif",
+    authorRole: "HAVAS 3D virtual supermarketining g‘oyasi, dizayni va dasturi muallifi. Taklif va hamkorlik uchun bog‘laning.",
+    authorPhone: "Telefon",
   },
   ru: {
     skip: "Перейти к кнопке входа",
@@ -94,6 +97,9 @@ const dict = {
     helpKeys: "B — корзина, F — каталог, N — время суток, Escape закрывает окно.",
     helpPay: "Подойдите к кассе и нажмите E: товары проедут по ленте, затем выберите способ оплаты.",
     madeBy: "Независимый концепт. Не официальный сайт Havas.",
+    author: "Разработчик и автор",
+    authorRole: "Автор идеи, дизайна и кода виртуального супермаркета HAVAS 3D. Пишите по предложениям и сотрудничеству.",
+    authorPhone: "Телефон",
   },
   en: {
     skip: "Skip to the enter button",
@@ -140,6 +146,9 @@ const dict = {
     helpKeys: "B opens the basket, F the catalogue, N changes the time of day. Escape closes a window.",
     helpPay: "Walk up to a till and press E: your items ride the belt and get scanned, then pick how to pay.",
     madeBy: "Independent concept. Not an official Havas site.",
+    author: "Developer & author",
+    authorRole: "Idea, design and code of the HAVAS 3D virtual supermarket. Get in touch for ideas and collaboration.",
+    authorPhone: "Phone",
   },
 };
 

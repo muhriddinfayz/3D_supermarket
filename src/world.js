@@ -7,8 +7,12 @@ import { createPeople } from "./people.js";
 import { loadPeopleModels } from "./models.js";
 import { createCarKit, createTrees } from "./street.js";
 
-const GREEN = "#1f5a3e";
-const GOLD = "#f4ce43";
+// Havas do‘konlari uslubi: yorqin yashil, sariq va to‘q sariq
+const GREEN = "#12873a";
+const GOLD = "#ffd21f";
+const HV_YELLOW = "#ffd400";
+const HV_ORANGE = "#f7a21b";
+const HV_DARK = "#0c5f2a";
 const FONT = '"Segoe UI", Arial, sans-serif';
 const EYE = 1.65;
 
@@ -174,6 +178,56 @@ export async function createWorld(canvas, { quality = "med", onDoor, time = 0 } 
   function sign(text, x, y, z, w, h, yaw = 0, bg = GREEN, ink = "#fff8da") {
     const lines = Array.isArray(text) ? text : [text];
     add(plane, new THREE.MeshBasicMaterial({ map: textTexture(lines, bg, ink, w / h) }), x, y, z, w, h, 1, yaw);
+  }
+
+  // Kvadrat logotip: sariq fon, yashil "H" harfi va pastda HAVAS yozuvi
+  let logoMaterial = null;
+  function logoMat() {
+    if (!logoMaterial) logoMaterial = new THREE.MeshBasicMaterial({ map: surface((ctx, w, h) => {
+      ctx.fillStyle = GREEN;
+      ctx.fillRect(0, 0, w, h);
+      ctx.fillStyle = HV_YELLOW;
+      ctx.fillRect(w * .06, h * .06, w * .88, h * .88);
+      ctx.fillStyle = GREEN;
+      ctx.fillRect(w * .06, h * .72, w * .88, h * .22);
+      ctx.save();
+      ctx.translate(w * .5, h * .4);
+      ctx.transform(1, 0, -.12, 1, 0, 0);
+      const s = w / 100;
+      ctx.fillRect(-26 * s, -26 * s, 15 * s, 52 * s);
+      ctx.fillRect(11 * s, -26 * s, 15 * s, 52 * s);
+      ctx.fillRect(-12 * s, -6 * s, 24 * s, 12 * s);
+      ctx.restore();
+      ctx.fillStyle = "#ffffff";
+      ctx.textAlign = "center";
+      ctx.textBaseline = "middle";
+      ctx.font = `900 ${h * .15}px ${FONT}`;
+      ctx.fillText("HAVAS", w / 2, h * .835, w * .8);
+    }, 256, 256) });
+    return logoMaterial;
+  }
+  function logo(x, y, z, size, yaw = 0) {
+    add(plane, logoMat(), x, y, z, size, size, 1, yaw);
+  }
+  // Uchburchak bayroqchalar osilgan ip (A dan B gacha, o‘rtasi pastga egilgan)
+  const pennantGeo = new THREE.BufferGeometry();
+  pennantGeo.setAttribute("position", new THREE.Float32BufferAttribute([-.5, 0, 0, .5, 0, 0, 0, -1, 0], 3));
+  pennantGeo.setAttribute("normal", new THREE.Float32BufferAttribute([0, 0, 1, 0, 0, 1, 0, 0, 1], 3));
+  pennantGeo.setAttribute("uv", new THREE.Float32BufferAttribute([0, 1, 1, 1, .5, 0], 2));
+  const pennantMats = [GREEN, HV_YELLOW, HV_ORANGE].map((color) => new THREE.MeshStandardMaterial({ color, roughness: .8, side: THREE.DoubleSide }));
+  const stringMat = mat("#e8e4d8", .8);
+  function pennants(x1, y1, z1, x2, y2, z2, sag = .4, size = .34) {
+    const len = Math.hypot(x2 - x1, z2 - z1);
+    const yaw = -Math.atan2(z2 - z1, x2 - x1);
+    const n = Math.max(2, Math.floor(len / (size * 1.25)));
+    const at = (t) => [x1 + (x2 - x1) * t, y1 + (y2 - y1) * t - sag * 4 * t * (1 - t), z1 + (z2 - z1) * t];
+    for (let i = 0; i < n; i++) {
+      const [ax, ay, az] = at(i / n), [bx, by, bz] = at((i + 1) / n);
+      const seg = Math.hypot(bx - ax, by - ay, bz - az);
+      add(cube, stringMat, (ax + bx) / 2, (ay + by) / 2, (az + bz) / 2, seg, .012, .012, yaw, 0);
+      const [px, py, pz] = at((i + .5) / n);
+      add(pennantGeo, pennantMats[i % 3], px, py, pz, size, size * 1.15, 1, yaw);
+    }
   }
 
   const labels = new Map();
@@ -389,7 +443,7 @@ export async function createWorld(canvas, { quality = "med", onDoor, time = 0 } 
     for (let z = 0; z < 4; z++) {
       for (let x = 0; x < 4; x++) {
         const t = [214, 219, 224, 228, 221][(x * 7 + z * 3 + x * z) % 5];
-        ctx.fillStyle = `rgb(${t},${t - 2},${t - 9})`;
+        ctx.fillStyle = `rgb(${t + 6},${t + 7},${t + 6})`;
         ctx.fillRect(x * 128 + 2, z * 128 + 2, 124, 124);
       }
     }
@@ -472,61 +526,113 @@ export async function createWorld(canvas, { quality = "med", onDoor, time = 0 } 
   box(-16.15, 2.7, -2, .3, 5.4, 32.6, wallOut, false);
   box(16.15, 2.7, -2, .3, 5.4, 32.6, wallOut, false);
   box(0, 2.7, -18.15, 32.6, 5.4, .3, wallOut, false);
-  box(0, 4.3, 14, 32.6, 2.2, .3, GREEN, false);
-  box(0, 3.22, 14.16, 32.6, .1, .04, GOLD, false);
+  box(0, 4.3, 14, 32.6, 2.2, .3, HV_YELLOW, false);
+  box(0, 3.22, 14.16, 32.6, .1, .04, GREEN, false);
+  // Yon devorlarning pastki qismi ham yashil
+  for (const side of [-1, 1]) box(side * 16.32, 1.6, -2, .04, 3.2, 32.6, GREEN, false);
   for (const side of [-1, 1]) {
     box(side * 8.8, .225, 14, 14.4, .45, .3, GREEN, false);
     for (const x of [15.75, 1.85]) box(side * x, 1.8, 14, .5, 2.7, .3, GREEN, false);
-    box(side * 8.8, 1.8, 14, .14, 2.7, .26, "#173f2c", false);
+    box(side * 8.8, 1.8, 14, .14, 2.7, .26, HV_DARK, false);
+    // Vitrinalarning pastki qismi: yashil plyonka va shiorlar
+    for (const [cx, text] of [[5.3, "Bizda arzonroq"], [12.25, "У нас дешевле"]]) {
+      add(plane, new THREE.MeshBasicMaterial({ map: textTexture([text], GREEN, HV_YELLOW, 6.7 / .9) }), side * cx, .9, 14.035, 6.7, .9, 1, 0);
+    }
+    logo(side * 3.3, 1.95, 14.04, .95);
     add(plane, glass, side * 5.3, 1.82, 14.02, 6.7, 2.74, 1, 0);
     add(plane, glass, side * 12.25, 1.82, 14.02, 6.7, 2.74, 1, 0);
   }
   box(0, 5.45, -2, 32.6, .12, 32.6, "#c9c5b9", false);
-  box(0, 5.62, 14, 32.6, .3, .4, "#173f2c", false);
+  box(0, 5.62, 14, 32.6, .3, .4, GREEN, false);
   // Fasad yozuvi va soyabon
-  box(0, 4.35, 14.26, 8.6, 1.6, .2, "#163c2a", false);
-  sign(["HAVAS", "SUPERMARKET"], 0, 4.35, 14.37, 8.2, 1.42, 0, GREEN, GOLD);
+  // Markazdagi to‘q sariq banner (biroz oldinga qiyshaygan) va ikki chetda logotiplar
+  const banner = surface((ctx, w, h) => {
+    const g = ctx.createLinearGradient(0, 0, w, h);
+    g.addColorStop(0, "#ffcf1f");
+    g.addColorStop(1, HV_ORANGE);
+    ctx.fillStyle = g;
+    ctx.fillRect(0, 0, w, h);
+    ctx.strokeStyle = "#e5551f";
+    ctx.lineWidth = h * .05;
+    ctx.lineCap = "round";
+    for (const [sx, sy, k] of [[.05, .78, 1], [.88, .28, -1]]) {
+      ctx.beginPath();
+      ctx.moveTo(w * sx, h * sy);
+      ctx.bezierCurveTo(w * (sx + .03 * k), h * (sy - .12), w * (sx + .05 * k), h * (sy + .12), w * (sx + .08 * k), h * sy);
+      ctx.stroke();
+    }
+    ctx.fillStyle = GREEN;
+    ctx.textAlign = "center";
+    ctx.textBaseline = "middle";
+    ctx.font = `italic 900 ${h * .42}px ${FONT}`;
+    ctx.fillText("XUSH KELIBSIZ!", w / 2, h * .42, w * .8);
+    ctx.font = `700 ${h * .15}px ${FONT}`;
+    ctx.fillStyle = "#ffffff";
+    ctx.fillText("Har kuni arzon narxlar · Добро пожаловать!", w / 2, h * .8, w * .78);
+  }, 1024, 200);
+  box(0, 4.52, 14.22, 9.4, 1.6, .12, "#e48a12", false);
+  add(plane, new THREE.MeshBasicMaterial({ map: banner }), 0, 4.52, 14.29, 9.2, 1.46, 1, 0, -.05);
+  for (const x of [-9.6, 9.6]) logo(x, 4.3, 14.17, 1.7);
   box(0, 3.42, 15.15, 5.6, .16, 2.3, GREEN);
   box(0, 3.31, 15.15, 5.4, .05, 2.1, glow("#fff3d0"), false);
-  sign("KIRISH", 0, 3.05, 14.18, 1.3, .26, 0, "#173f2c", "#fff8da");
+  sign("KIRISH", 0, 3.05, 14.18, 1.3, .26, 0, HV_DARK, "#fff8da");
   sign(["08:00 – 23:00", "har kuni"], 2.7, 2.15, 14.17, .9, .55, 0, "#fff8da", GREEN);
   // Vitrina plakatlari
   const poster = (x, title, sub, bg) => {
     const map = surface((ctx, w, h) => {
       const g = ctx.createLinearGradient(0, 0, w, h);
-      g.addColorStop(0, bg);
-      g.addColorStop(1, "#173f2c");
+      g.addColorStop(0, HV_YELLOW);
+      g.addColorStop(1, bg);
       ctx.fillStyle = g;
       ctx.fillRect(0, 0, w, h);
       ctx.fillStyle = "#ffffff22";
       for (let i = 0; i < 6; i++) { ctx.beginPath(); ctx.arc(w * (.15 + i * .16), h * .8, 40 + i * 6, 0, Math.PI * 2); ctx.fill(); }
-      ctx.fillStyle = GOLD;
+      ctx.fillStyle = GREEN;
       ctx.font = `900 ${h * .2}px ${FONT}`;
       ctx.textAlign = "left";
       ctx.fillText(title, w * .07, h * .32, w * .86);
-      ctx.fillStyle = "#fff8e6";
+      ctx.fillStyle = HV_DARK;
       ctx.font = `700 ${h * .09}px ${FONT}`;
       ctx.fillText(sub, w * .07, h * .48, w * .86);
     }, 512, 320);
     add(plane, new THREE.MeshBasicMaterial({ map }), x, 1.95, 13.98, 3.1, 1.94, 1, 0);
   };
-  poster(-9, "−20%", "Mevalar haftaligi", "#c0581f");
-  poster(9, "YANGI", "Har kuni issiq non", "#8b3a2a");
+  poster(-9, "−20%", "Mevalar haftaligi", HV_ORANGE);
+  poster(9, "YANGI", "Har kuni issiq non", HV_ORANGE);
+  // Fasad oldidagi bayroqchalar
+  for (const side of [-1, 1]) for (const [a, b] of [[5.3, 10.6], [10.6, 16]]) pennants(side * a, 5.3, 14.5, side * b, 5.3, 14.5, .45);
+  // Fasaddan ko‘cha chiroqlari ustuniga tortilgan iplar
+  for (const side of [-1, 1]) for (const x of [4.5, 13.5]) pennants(side * x, 5.3, 14.45, side * 9, 4.75, 18.75, .35);
 
   // Ichki qism
   floor(0, .012, -2, 32, 32, new THREE.MeshStandardMaterial({ map: tiles, roughness: .45 }), 2.4);
   box(0, .016, 13.1, 3.2, .01, 1.4, "#2c3a33", false);
-  const wallIn = mat("#f1eee4", .9);
+  const wallIn = mat("#f6f7f3", .9);
   box(-15.98, 2.7, -2, .06, 5.4, 32, wallIn, false);
   box(15.98, 2.7, -2, .06, 5.4, 32, wallIn, false);
   box(0, 2.7, -17.98, 32, 5.4, .06, wallIn, false);
   for (const x of [-15.94, 15.94]) box(x, .45, -2, .04, .9, 32, GREEN, false);
   box(0, .45, -17.94, 32, .9, .04, GREEN, false);
-  add(plane, glow("#d7d8d0"), 0, 5.36, -2, 32, 32, 1, 0, Math.PI / 2);
-  for (const x of [-12, -8, -4, 0, 4, 8, 12]) {
-    for (let z = -15; z <= 12; z += 3) box(x, 5.3, z, 1.2, .05, .5, glow("#fffdf2"), false);
+  add(plane, glow("#e9ebe7"), 0, 5.36, -2, 32, 32, 1, 0, Math.PI / 2);
+  // Uzun chiziqli LED chiroqlar
+  for (let z = -16; z <= 12.5; z += 2.4) box(0, 5.31, z, 30.5, .04, .11, glow("#ffffff"), false);
+  // Devor yuqorisida yashil tasma va sariq narx kartochkalari (Havas uslubi)
+  const tagStrip = (x, z, length, yaw) => {
+    const ux = Math.cos(yaw), uz = -Math.sin(yaw);
+    add(cube, mat(GREEN), x, 3.05, z, length, .42, .03, yaw);
+    for (let u = -length / 2 + .45; u <= length / 2 - .3; u += .62) {
+      add(plane, mat(HV_YELLOW, .6), x + ux * u + Math.sin(yaw) * .02, 3.05, z + uz * u + Math.cos(yaw) * .02, .4, .26, 1, yaw);
+    }
+  };
+  tagStrip(-15.93, -2, 31.8, Math.PI / 2);
+  tagStrip(15.93, -2, 31.8, -Math.PI / 2);
+  tagStrip(0, -17.93, 31.8, 0);
+  // Shift ostidagi bayroqchalar
+  for (const z of [5.2, -4.5, -13.5]) {
+    for (let x = -15.8; x < 15.7; x += 3.95) pennants(x, 4.75, z, x + 3.95, 4.75, z, .3, .3);
   }
   sign("XUSH KELIBSIZ", 0, 4.15, 13.82, 3.6, .55, Math.PI, GREEN, GOLD);
+  for (const x of [-2.4, 2.4]) logo(x, 4.15, 13.82, .55, Math.PI);
 
   // --- Javonlar ---------------------------------------------------------
   const capMat = mat("#f0ece0", .5);
@@ -579,19 +685,19 @@ export async function createWorld(canvas, { quality = "med", onDoor, time = 0 } 
     const [fw, fd] = dims(length + (double ? .84 : 0), depth);
     obstacle(x, z, fw, fd, kind === "fridge" ? "fridge" : "shelf");
     zones.push({ dept: dept.id, x, z, r: Math.max(length, 3) / 2 + 1.3 });
-    const bodyColor = kind === "fridge" ? "#d9e6ea" : kind === "wall" ? "#9a7650" : "#e3e1d8";
-    const shelfColor = kind === "wall" ? "#b58d5e" : kind === "fridge" ? "#cfd8dc" : "#f0eee6";
-    part(0, .09, 0, length, .18, depth, "#34413b");
+    const bodyColor = kind === "fridge" ? "#dfe9ec" : "#eef0ed";
+    const shelfColor = kind === "fridge" ? "#d3dce0" : "#f6f6f2";
+    part(0, .09, 0, length, .18, depth, GREEN);
     if (double) part(0, height / 2, 0, length, height, .06, bodyColor);
     else part(0, height / 2, -sides[0] * (depth / 2 - .04), length, height, .08, bodyColor);
     for (const u of [-length / 2, length / 2]) {
-      part(u, height / 2, 0, .06, height, depth, kind === "wall" ? "#7a5a3a" : bodyColor);
+      part(u, height / 2, 0, .06, height, depth, GREEN);
       if (double) {
         const dir = Math.sign(u);
         const [ex, ez] = at(u + dir * .032, 0);
         const endYaw = Math.atan2(U[0] * dir, U[1] * dir);
-        add(plane, mat(dept.color, .7), ex, 1.05, ez, depth - .08, 1.7, 1, endYaw);
-        sign(dept.short, ex + U[0] * dir * .002, 1.75, ez + U[1] * dir * .002, depth - .16, .26, endYaw, dept.color, "#fff8e0");
+        add(plane, mat(GREEN, .7), ex, 1.05, ez, depth - .08, 1.7, 1, endYaw);
+        sign(dept.short, ex + U[0] * dir * .002, 1.75, ez + U[1] * dir * .002, depth - .16, .26, endYaw, HV_YELLOW, GREEN);
         const promo = dept.items[(offset + (dir > 0 ? 1 : 4)) % dept.items.length];
         for (const [row, y] of [[0, .5], [1, 1.05]]) {
           for (let n = 0; n < 4; n++) {
@@ -609,7 +715,8 @@ export async function createWorld(canvas, { quality = "med", onDoor, time = 0 } 
         target({ item: promo }, gx, .9, gz, gw2, .9, gd2);
       }
     }
-    part(0, height + .06, 0, length + .06, .12, depth + .04, dept.color);
+    part(0, height + .14, 0, length + .06, .28, depth + .04, GREEN);
+    for (const side of sides) part(0, height + .06, side * (depth / 2 + .03), length, .07, .012, HV_YELLOW, false);
     const rows = kind === "fridge" ? [.22, .6, .98, 1.36, 1.74] : [.2, .68, 1.16, 1.64];
     const groups = Math.max(1, Math.round(length / 1.15));
     const gw = length / groups;
@@ -623,11 +730,11 @@ export async function createWorld(canvas, { quality = "med", onDoor, time = 0 } 
       const signs = Math.max(1, Math.round(length / 4));
       for (let s = 0; s < signs; s++) {
         const [sx, sz] = at(-length / 2 + length / signs * (s + .5), side * (depth / 2 + .015));
-        sign(dept.short, sx, 2.13, sz, Math.min(length / signs * .9, 3), .28, yaw, dept.color, "#fff8e0");
+        sign(dept.short, sx, 2.13, sz, Math.min(length / signs * .9, 3), .28, yaw, HV_YELLOW, GREEN);
       }
       rows.forEach((ry, r) => {
         part(0, ry - .025, side * (double ? depth / 4 : 0), length - .08, .04, double ? depth / 2 - .04 : depth - .12, shelfColor, false);
-        part(0, ry - .005, side * (depth / 2 - .012), length - .06, .07, .024, "#f7f6f0", false);
+        part(0, ry - .005, side * (depth / 2 - .012), length - .06, .07, .024, GREEN, false);
         for (let g = 0; g < groups; g++) {
           const item = dept.items[(g + r * 2 + (side > 0 ? 0 : 3) + offset) % dept.items.length];
           const facing = FACING[item.kind] || .2;
@@ -654,15 +761,15 @@ export async function createWorld(canvas, { quality = "med", onDoor, time = 0 } 
       for (const dir of [1, -1]) {
         const [px, pz] = at(0, 0);
         const yaw = Math.atan2(U[0] * dir, U[1] * dir);
-        sign(dept.short, px + U[0] * dir * .03, 3.35, pz + U[1] * dir * .03, 2.2, .5, yaw, dept.color, "#fff8e0");
+        sign(dept.short, px + U[0] * dir * .03, 3.35, pz + U[1] * dir * .03, 2.2, .5, yaw, GREEN, HV_YELLOW);
       }
       const [px, pz] = at(0, 0);
-      box(px, 3.35, pz, axis === "z" ? 2.24 : .04, .54, axis === "z" ? .04 : 2.24, dept.color, false);
+      box(px, 3.35, pz, axis === "z" ? 2.24 : .04, .54, axis === "z" ? .04 : 2.24, HV_YELLOW, false);
       for (const o of [-.9, .9]) box(px + (axis === "z" ? o : 0), 4.35, pz + (axis === "x" ? o : 0), .02, 1.5, .02, "#555", false);
     } else {
       const [px, pz] = at(0, sides[0] * (-depth / 2 + .02));
       const yaw = Math.atan2(V[0] * sides[0], V[1] * sides[0]);
-      sign(dept.name.uz.toUpperCase(), px + V[0] * sides[0] * .02, 3.15, pz + V[1] * sides[0] * .02, Math.min(length * .6, 7), .62, yaw, dept.color, "#fff8e0");
+      sign(dept.name.uz.toUpperCase(), px + V[0] * sides[0] * .02, 3.6, pz + V[1] * sides[0] * .02, Math.min(length * .6, 7), .62, yaw, GREEN, HV_YELLOW);
     }
   }
 
@@ -683,13 +790,14 @@ export async function createWorld(canvas, { quality = "med", onDoor, time = 0 } 
   function produceTable(tx, tz, items) {
     obstacle(tx, tz, 4.3, 1.7, "produce");
     zones.push({ dept: "produce", x: tx, z: tz, r: 3.2 });
-    box(tx, .4, tz, 4.2, .8, 1.6, "#6b5033");
+    box(tx, .4, tz, 4.2, .8, 1.6, "#e4e7e4");
+    box(tx, .05, tz, 4.24, .1, 1.64, GREEN, false);
     items.forEach((item, i) => {
       const cx = tx + (i - 1.5) * 1.04;
-      box(cx, .84, tz, .98, .08, 1.52, "#8a6a42", false);
+      box(cx, .84, tz, .98, .08, 1.52, "#1c9443", false);
       for (const s of [-1, 1]) {
-        box(cx, .93, tz + s * .76, .98, .2, .04, "#a07a4a", false);
-        box(cx + s * .49, .93, tz, .04, .2, 1.52, "#a07a4a", false);
+        box(cx, .93, tz + s * .76, .98, .2, .04, "#22a84c", false);
+        box(cx + s * .49, .93, tz, .04, .2, 1.52, "#22a84c", false);
       }
       if (item.kind === "long") {
         for (let a = 0; a < 6; a++) for (let b = 0; b < 4; b++) stock(item, cx + (a - 2.5) * .15, .88 + (b % 2) * .05, tz + (b - 1.5) * .34, 0);
@@ -710,8 +818,8 @@ export async function createWorld(canvas, { quality = "med", onDoor, time = 0 } 
   }
   produceTable(-12.5, 8.6, D.produce.items.slice(0, 4));
   produceTable(-7.5, 8.6, D.produce.items.slice(4, 8));
-  sign("MEVA VA SABZAVOT", -10, 3.3, 8.6, 4.4, .6, Math.PI, D.produce.color, "#fff8e0");
-  sign("MEVA VA SABZAVOT", -10, 3.3, 8.62, 4.4, .6, 0, D.produce.color, "#fff8e0");
+  sign("MEVA VA SABZAVOT", -10, 3.3, 8.6, 4.4, .6, Math.PI, GREEN, HV_YELLOW);
+  sign("MEVA VA SABZAVOT", -10, 3.3, 8.62, 4.4, .6, 0, GREEN, HV_YELLOW);
   for (const x of [-12, -8]) box(x, 4.35, 8.61, .02, 1.5, .02, "#555", false);
 
   // Kassalar
