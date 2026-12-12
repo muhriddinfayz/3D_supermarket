@@ -1,0 +1,117 @@
+<!doctype html>
+<html lang="uz">
+  <head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+    <meta name="theme-color" content="#0d2747">
+    <meta name="author" content="Muhriddin Fayziyev">
+    <meta name="description" content="Buxoro davlat universiteti axborot-resurs markazida 3D sayr: kartochka oling, javonlardan kitob tanlang va varaqlab o‘qing.">
+    <meta property="og:title" content="BuxDU 3D — virtual kutubxona">
+    <meta property="og:description" content="Kutubxonachidan kartochka oling, javonlar orasida kitob qidiring va o‘qish zalida varaqlang.">
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%23173f73'/%3E%3Cpath d='M5 9c4-1.5 8-1 11 1 3-2 7-2.5 11-1v15c-4-1.5-8-1-11 1-3-2-7-2.5-11-1z' fill='%23f4ecd8'/%3E%3Cpath d='M16 10v15' stroke='%23e2b34a' stroke-width='2'/%3E%3C/svg%3E">
+    <title>BuxDU 3D — Virtual kutubxona</title>
+  </head>
+  <body>
+    <header class="topbar">
+      <a class="skip-link" id="skip" href="#start" data-i18n="skip"></a>
+      <div class="brand" aria-label="BuxDU 3D"><b>BuxDU</b><span>ARM · 3D</span></div>
+      <div class="top-actions">
+        <div class="langs" id="langs" role="group" aria-label="Til / Язык / Language"></div>
+        <button id="help" class="hud-button" type="button" data-label="help"><span data-icon="help"></span><span class="action-label" data-i18n="help"></span></button>
+        <button id="time" class="hud-button time-button" type="button"><span id="time-icon"></span></button>
+        <button id="settings" class="hud-button" type="button" data-label="settings"><span data-icon="gear"></span><span class="action-label" data-i18n="settings"></span></button>
+        <button id="catalog" class="hud-button" type="button" data-label="catalog"><span data-icon="search"></span><span class="action-label" data-i18n="catalog"></span></button>
+        <button id="card-btn" class="hud-button" type="button" data-label="myCard"><span data-icon="card"></span><span class="action-label" data-i18n="myCard"></span><i class="dot" id="card-dot" aria-hidden="true"></i></button>
+        <button id="formular" class="hud-button accent-button" type="button" data-label="formular"><span data-icon="list"></span><span class="action-label" data-i18n="formular"></span><b id="loan-count" hidden>0</b></button>
+      </div>
+    </header>
+    <main>
+      <canvas id="world"></canvas>
+      <div class="shade" aria-hidden="true"></div>
+      <section class="stage" aria-labelledby="hero-title">
+        <div class="welcome" id="welcome">
+          <div class="intro">
+            <p class="eyebrow"><i></i> <span data-i18n="eyebrow"></span></p>
+            <h1 id="hero-title"><span data-i18n-html="heroTitle"></span><em>.</em></h1>
+            <p class="intro-copy" data-i18n="heroCopy"></p>
+            <button id="start" type="button" class="primary start-button" disabled><span id="start-label" data-i18n="loading"></span><span data-icon="arrow"></span></button>
+            <p class="intro-note"><span data-icon="books"></span> <span id="note-books"></span><span class="divider"></span><span id="note-sections"></span><span class="divider"></span><span data-i18n="noteLangs"></span></p>
+            <p class="intro-meta"><span id="backend"></span> · <span data-i18n="madeBy"></span></p>
+          </div>
+          <aside class="author-card" aria-labelledby="author-name">
+            <div class="author-head">
+              <svg class="author-logo" viewBox="0 0 48 48" aria-hidden="true">
+                <defs>
+                  <linearGradient id="mf-bg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#2a5ea0"/><stop offset="1" stop-color="#0d2747"/></linearGradient>
+                  <linearGradient id="mf-gold" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffe27a"/><stop offset="1" stop-color="#e2b34a"/></linearGradient>
+                </defs>
+                <rect x="1.5" y="1.5" width="45" height="45" rx="13" fill="url(#mf-bg)" stroke="#e2b34a" stroke-opacity=".55"/>
+                <path d="M10.5 34V14.5l8 10.5 8-10.5V34" fill="none" stroke="url(#mf-gold)" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round"/>
+                <path d="M32.5 34V14.5h7.5M32.5 24h6" fill="none" stroke="#fffaf0" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round"/>
+                <circle cx="40" cy="33.5" r="2.2" fill="#e2b34a"/>
+              </svg>
+              <div>
+                <small data-i18n="author"></small>
+                <h2 id="author-name"></h2>
+              </div>
+            </div>
+            <p class="author-role" data-i18n="authorRole"></p>
+            <ul class="author-links" id="author-links"></ul>
+          </aside>
+        </div>
+      </section>
+      <div class="game-hud" id="hud" hidden>
+        <div class="view-tag"><span data-icon="pin"></span><span id="location"></span></div>
+        <div class="aim" id="aim" aria-hidden="true"></div>
+        <button id="inspect" type="button" class="inspect hud-button" hidden><span id="target-name"></span><kbd id="target-key">E</kbd></button>
+        <div class="guide" id="guide" hidden role="status">
+          <span class="guide-arrow" id="guide-arrow" aria-hidden="true"><span data-icon="nav"></span></span>
+          <span class="guide-text"><b id="guide-text"></b><small id="guide-dist"></small></span>
+          <button type="button" class="icon-button" id="guide-close" data-icon="close" aria-label="G"></button>
+        </div>
+        <aside class="quests" id="quests" hidden>
+          <div class="quest-head"><strong id="quest-title"></strong><button type="button" class="link-button" id="quest-hide" data-i18n="hide"></button></div>
+          <ul id="quest-list"></ul>
+        </aside>
+        <div class="map" aria-hidden="true">
+          <div class="map-heading"><span data-icon="map"></span> <span data-i18n="mapTitle"></span></div>
+          <canvas id="map" width="170" height="200"></canvas>
+        </div>
+        <div class="held" id="held" hidden></div>
+        <div class="controls" id="controls">
+          <span><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> <span data-i18n="walk"></span></span>
+          <span><kbd>Shift</kbd> <span data-i18n="run"></span></span>
+          <span><kbd>E</kbd> <span data-i18n="interactKey"></span></span>
+          <span><span data-icon="mouse"></span> <span data-i18n="look"></span></span>
+        </div>
+        <div class="stick" id="stick" aria-hidden="true"><i id="knob"></i></div>
+      </div>
+      <div class="toast" id="toast" role="status"></div>
+    </main>
+    <dialog id="panel" aria-labelledby="panel-title">
+      <div class="panel-head"><h2 id="panel-title"></h2><button id="close" class="icon-button" type="button" aria-label="×" data-icon="close"></button></div>
+      <div id="panel-body"></div>
+    </dialog>
+    <dialog id="reader" aria-labelledby="reader-title">
+      <div class="reader-bar">
+        <div class="reader-heading"><h2 id="reader-title"></h2><small id="reader-author"></small></div>
+        <div class="reader-tools">
+          <button type="button" class="icon-button" id="r-font" data-icon="font"></button>
+          <button type="button" class="icon-button" id="r-theme" data-icon="theme"></button>
+          <button type="button" class="icon-button" id="r-fav" data-icon="star"></button>
+          <button type="button" class="icon-button" id="r-close" data-icon="close"></button>
+        </div>
+      </div>
+      <div class="reader-stage">
+        <div class="book3d" id="book3d"></div>
+      </div>
+      <div class="reader-nav">
+        <button type="button" class="primary secondary" id="r-prev"><span data-icon="prev"></span><span data-i18n="prevPage"></span></button>
+        <span class="r-pos" id="r-pos" aria-live="polite"></span>
+        <button type="button" class="link-button" id="r-resume" hidden data-i18n="resume"></button>
+        <button type="button" class="primary" id="r-next"><span id="r-next-label"></span><span data-icon="next"></span></button>
+      </div>
+    </dialog>
+    <script type="module" src="/src/main.js"></script>
+  </body>
+</html>
